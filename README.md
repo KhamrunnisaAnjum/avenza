@@ -119,7 +119,14 @@ backend\.venv\Scripts\pytest -v backend\tests\test_avenza_engine.py
 
 ## Demo Walkthrough for Judges
 
-0. **Sign In (`/`)**: Sign in with the seeded coordinator account (`coordinator@avenza.health` / `AvenzaDemo2026!`, or click **Use Demo Coordinator Credentials**) or create a new user account via **Create Account**. All intelligence and operational API routes require a valid JWT Bearer token.
+0. **Sign In (`/`)**: Pick a role from the toggle bar at the top of the sign-in card to auto-fill its demo credentials, then click **Sign in**. All intelligence and operational API routes require a valid JWT Bearer token.
+
+   | Role | Email | Password |
+   | --- | --- | --- |
+   | Network Administrator | `admin@avenza.health` | `AvenzaAdmin2026!` |
+   | Hospital Inventory Coordinator | `coordinator@avenza.health` | `AvenzaCoord2026!` |
+   | Procurement Officer | `procurement@avenza.health` | `AvenzaProc2026!` |
+
 1. **Overview (`/`)**: Review network KPIs, risk distribution, expiry exposure, and estimated impact metrics.
 2. **Facilities (`/facilities`)**: Inspect the interactive facility topology map and active feasible transfer corridors.
 3. **Inventory (`/inventory`)**: Filter medicines, inspect batch-level expiries, and view 35-day historical consumption charts.
