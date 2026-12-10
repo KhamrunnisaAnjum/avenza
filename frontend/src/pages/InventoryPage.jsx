@@ -211,7 +211,7 @@ export function InventoryPage({ user, refreshTrigger }) {
               Medicine Inventory ({items.length} records)
             </h2>
             <p className="text-xs text-slate-500">
-              Click any row to inspect batches & 35-day consumption
+              Select a medicine to inspect batches and 30-day consumption history
             </p>
           </div>
 

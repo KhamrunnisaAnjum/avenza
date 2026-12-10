@@ -260,7 +260,7 @@ export function LandingPage({ user }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#FBF8F2] text-[#0B2B2B]">
+    <div className="public-landing min-h-screen bg-[#FBF8F2] text-[#0B2B2B]">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#E9DFCD]/80 bg-[#FBF8F2]/85 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-5 sm:px-6">

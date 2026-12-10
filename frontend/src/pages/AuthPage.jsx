@@ -116,7 +116,7 @@ export function AuthPage({ onAuthenticated }) {
 
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center p-3 sm:p-5"
+      className="auth-shell flex min-h-screen flex-col items-center justify-center p-3 sm:p-5"
       style={{
         background:
           'linear-gradient(135deg, #C6E7E4 0%, #B0DAD9 45%, #9ACFD1 100%)',

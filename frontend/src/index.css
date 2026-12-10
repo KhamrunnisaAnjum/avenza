@@ -36,3 +36,295 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #a1a1aa;
 }
+
+.theme-toggle {
+  position: fixed;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding-inline: 0.85rem;
+  border: 1px solid #0f766e;
+  border-radius: 9999px;
+  background: #fff;
+  color: #115e59;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] body {
+  background-color: #101b20;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .theme-toggle {
+  border-color: #53b6a8;
+  background: #19363a;
+  color: #bcf8ee;
+}
+
+[data-theme="dark"] .auth-shell,
+[data-theme="dark"] .public-landing #top,
+[data-theme="dark"] .public-landing #platform {
+  background: linear-gradient(145deg, #101b20, #1a393b) !important;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-white"],
+  [class~="bg-white/95"],
+  [class~="bg-white/90"],
+  [class~="bg-[#FBF8F2]/85"],
+  [class~="bg-[#FBF8F2]"]
+) {
+  background-color: #142228;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-slate-50"],
+  [class~="bg-slate-100"],
+  [class~="bg-gray-50"],
+  [class~="bg-gray-100"],
+  [class~="bg-avenza-surface"],
+  [class~="bg-[#F8FAFC]"],
+  [class~="bg-[#F7F9FC]"],
+  [class~="bg-white/65"],
+  [class~="bg-white/70"],
+  [class~="bg-white/60"],
+  [class~="bg-white/45"],
+  [class~="bg-[#EFEADF]"],
+  [class~="bg-[#F0EADD]"],
+  [class~="bg-[#F2ECDF]"],
+  [class~="bg-[#F3FAF8]"],
+  [class~="bg-[#F2FAF8]"],
+  [class~="bg-[#F4EFE3]"],
+  [class~="bg-[#F7F3E9]"]
+) {
+  background-color: #1d2d34;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-slate-950"],
+  [class~="text-slate-900"],
+  [class~="text-slate-800"],
+  [class~="text-slate-700"],
+  [class~="text-gray-900"],
+  [class~="text-teal-950"],
+  [class~="text-[#0B2B2B]"],
+  [class~="text-[#0B3B36]"],
+  [class~="text-[#173B38]"]
+) {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-slate-600"],
+  [class~="text-slate-500"],
+  [class~="text-slate-400"],
+  [class~="text-gray-500"],
+  [class~="text-gray-600"],
+  [class~="text-[#40605D]"],
+  [class~="text-[#4B6663]"],
+  [class~="text-[#4E6B68]"],
+  [class~="text-[#5A7774]"],
+  [class~="text-[#5D7B77]"],
+  [class~="text-[#5D8A84]"],
+  [class~="text-[#78908C]"],
+  [class~="text-[#829A96]"]
+) {
+  color: #b6c7ce;
+}
+
+[data-theme="dark"] :is(
+  [class~="border-slate-100"],
+  [class~="border-slate-200"],
+  [class~="border-slate-300"],
+  [class~="border-gray-200"],
+  [class~="border-[#CFE4DF]"],
+  [class~="border-[#D5EAE6]"],
+  [class~="border-[#D8ECE7]"],
+  [class~="border-[#DCEFEA]"],
+  [class~="border-[#E4D9C6]"],
+  [class~="border-[#E7DDCB]"],
+  [class~="border-[#E9DFCD]"],
+  [class~="border-[#E9DFCD]/80"],
+  [class~="border-[#EDE5D6]"]
+) {
+  border-color: #36494f;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-teal-50"],
+  [class~="bg-teal-50/70"],
+  [class~="bg-teal-100"],
+  [class~="bg-[#E4F5F1]"],
+  [class~="bg-[#E7F4F1]"],
+  [class~="bg-[#EAF7F4]"]
+) {
+  background-color: #163b38;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-teal-600"],
+  [class~="text-teal-700"],
+  [class~="text-teal-800"],
+  [class~="text-teal-900"],
+  [class~="text-[#0B5B54]"],
+  [class~="text-[#16786F]"],
+  [class~="text-[#2A7A72]"],
+  [class~="text-[#2A9D8F]"]
+) {
+  color: #7dded0;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-rose-50"],
+  [class~="bg-rose-100"]
+) {
+  background-color: #432733;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-rose-600"],
+  [class~="text-rose-700"],
+  [class~="text-rose-800"],
+  [class~="text-rose-900"]
+) {
+  color: #fda4af;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-red-50"],
+  [class~="bg-red-100"]
+) {
+  background-color: #432733;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-red-600"],
+  [class~="text-red-700"],
+  [class~="text-red-800"],
+  [class~="text-red-900"]
+) {
+  color: #fda4af;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-amber-50"],
+  [class~="bg-amber-100"]
+) {
+  background-color: #40321f;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-amber-600"],
+  [class~="text-amber-700"],
+  [class~="text-amber-800"],
+  [class~="text-amber-900"]
+) {
+  color: #fcd38b;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-emerald-50"],
+  [class~="bg-emerald-100"]
+) {
+  background-color: #163b32;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-emerald-600"],
+  [class~="text-emerald-700"],
+  [class~="text-emerald-800"],
+  [class~="text-emerald-900"]
+) {
+  color: #86efc0;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-green-50"],
+  [class~="bg-green-100"]
+) {
+  background-color: #163b32;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-green-600"],
+  [class~="text-green-700"],
+  [class~="text-green-800"],
+  [class~="text-green-900"]
+) {
+  color: #86efac;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-sky-50"],
+  [class~="bg-sky-100"]
+) {
+  background-color: #20364a;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-sky-600"],
+  [class~="text-sky-700"],
+  [class~="text-sky-800"],
+  [class~="text-sky-900"]
+) {
+  color: #a5d9fa;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-blue-50"],
+  [class~="bg-blue-100"]
+) {
+  background-color: #20364a;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-blue-600"],
+  [class~="text-blue-700"],
+  [class~="text-blue-800"],
+  [class~="text-blue-900"]
+) {
+  color: #a5d9fa;
+}
+
+[data-theme="dark"] :is(
+  [class~="bg-indigo-50"],
+  [class~="bg-indigo-100"]
+) {
+  background-color: #2d3050;
+}
+
+[data-theme="dark"] :is(
+  [class~="text-indigo-600"],
+  [class~="text-indigo-700"],
+  [class~="text-indigo-800"],
+  [class~="text-indigo-900"]
+) {
+  color: #c7d2fe;
+}
+
+[data-theme="dark"] :is([class~="hover:bg-white"], [class~="hover:bg-slate-50"], [class~="hover:bg-slate-100"]):hover {
+  background-color: #253b42;
+}
+
+[data-theme="dark"] :is([class~="hover:text-slate-900"], [class~="hover:text-teal-700"]):hover {
+  color: #bcf8ee;
+}
+
+[data-theme="dark"] .recharts-cartesian-axis-tick-value {
+  fill: #b6c7ce;
+}

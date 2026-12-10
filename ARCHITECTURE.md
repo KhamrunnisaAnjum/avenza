@@ -8,7 +8,7 @@ AVENZA uses 7 relational SQLAlchemy tables with foreign-key constraints and inte
 - `suppliers`: External pharmaceutical vendors with `lead_time_days` and `reliability_score`.
 - `medicines`: Clinical catalog entries with `safety_stock_days` and `default_supplier_id`.
 - `inventory_batches`: Batch-tracked stock (`batch_number`, `quantity`, `received_date`, `expiry_date`) per facility and medicine.
-- `consumption_records`: 35-day daily historical consumption series per facility and medicine.
+- `consumption_records`: 30 days of daily history for each seeded facility–medicine pair.
 - `transfers`: Executed or rejected inter-facility redistributions (`donor_facility_id`, `receiver_facility_id`, `batch_id`, `quantity`, `estimated_arrival`, `status`, `rationale`).
 - `purchase_orders`: Scheduled external replenishments (`facility_id`, `medicine_id`, `supplier_id`, `quantity`, `expected_delivery`, `status`, `rationale`).
 
