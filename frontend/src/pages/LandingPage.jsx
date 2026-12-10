@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { LoginCollage } from './LoginCollage'
+import { ThemeControl } from '../components/ThemeControl'
 
 const NAV_LINKS = [
   { href: '#about', label: 'About' },
@@ -263,7 +264,7 @@ export function LandingPage({ user }) {
     <div className="public-landing min-h-screen bg-[#FBF8F2] text-[#0B2B2B]">
       {/* Navigation */}
       <header className="sticky top-0 z-50 border-b border-[#E9DFCD]/80 bg-[#FBF8F2]/85 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-5 sm:px-6">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <a href="#top" className="flex items-center gap-2.5" aria-label="AVENZA home">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0B2B2B]">
               <BrandIcon className="h-4.5 w-4.5 text-[#7FD8CB]" />
@@ -290,17 +291,14 @@ export function LandingPage({ user }) {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-[#D5EAE6] bg-white/70 px-2.5 py-1 text-[10px] font-medium text-[#2A7A72] sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#2A9D8F]" />
-              Live demo
-            </span>
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <ThemeControl />
             <Link
               to={user ? '/dashboard' : '/login'}
-              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2A9D8F] px-4 py-2 text-[12px] font-semibold text-white shadow-[0_10px_24px_-14px_rgba(20,120,115,0.9)] transition-colors hover:bg-[#228A7E]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#2A9D8F] px-2.5 py-2 text-[12px] font-semibold text-white shadow-[0_10px_24px_-14px_rgba(20,120,115,0.9)] transition-colors hover:bg-[#228A7E] sm:px-4"
             >
-              {user ? 'Open dashboard' : 'Sign in'}
-              <ArrowRight className="h-3.5 w-3.5" />
+              {user ? 'Dashboard' : 'Sign in'}
+              <ArrowRight className="hidden h-3.5 w-3.5 sm:block" />
             </Link>
             <button
               type="button"

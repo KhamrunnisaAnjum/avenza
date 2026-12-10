@@ -1,5 +1,4 @@
 import React, { Component, lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Moon, Sun } from 'lucide-react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   fetchCurrentUser,
@@ -10,6 +9,7 @@ import {
 } from './api/client'
 import { Layout } from './components/Layout'
 import { LoadingState } from './components/StatusBadge'
+import { ThemeProvider } from './components/ThemeControl'
 import { LandingPage } from './pages/LandingPage'
 
 const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage').then((module) => ({ default: module.AdminUsersPage })))
@@ -234,32 +234,13 @@ function AppShell() {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState(() => {
-    const savedTheme = window.localStorage.getItem('avenza-theme')
-    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-  })
-  const isDark = theme === 'dark'
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
-
-  function toggleTheme() {
-    const nextTheme = isDark ? 'light' : 'dark'
-    window.localStorage.setItem('avenza-theme', nextTheme)
-    setTheme(nextTheme)
-  }
-
   return (
     <ErrorBoundary>
-      <button type="button" className="theme-toggle" onClick={toggleTheme}>
-        {isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
-        {isDark ? 'Light mode' : 'Dark mode'}
-      </button>
-      <BrowserRouter>
-        <AppShell />
-      </BrowserRouter>
+      <ThemeProvider>
+        <BrowserRouter>
+          <AppShell />
+        </BrowserRouter>
+      </ThemeProvider>
     </ErrorBoundary>
   )
 }

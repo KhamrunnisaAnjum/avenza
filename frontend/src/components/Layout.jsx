@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react'
 import { AvenzaLogo } from './AvenzaLogo'
+import { ThemeControl } from './ThemeControl'
 import { resetDemoDataset, resetSimulation } from '../api/client'
 
 const ADMIN_NAV = [
@@ -229,6 +230,7 @@ export function Layout({
               <span className="hidden md:inline-block text-[11px] text-slate-400">
                 Simulated Data
               </span>
+              <ThemeControl />
               {isAdmin && simulationActive && (
                 <button
                   onClick={handleResetSimulation}

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { loginUser, setStoredToken } from '../api/client'
 import { LoginCollage } from './LoginCollage'
+import { ThemeControl } from '../components/ThemeControl'
 
 const DEMO_ACCOUNTS = [
   {
@@ -177,10 +178,7 @@ export function AuthPage({ onAuthenticated }) {
                 AVENZA
               </p>
             </div>
-            <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-teal-100 bg-teal-50/70 px-2.5 py-1 text-[10px] font-medium text-teal-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-500" />
-              Demo environment
-            </span>
+            <ThemeControl />
           </div>
 
           <div className="mx-auto flex w-full max-w-[372px] flex-1 flex-col justify-center py-4 sm:py-5">
