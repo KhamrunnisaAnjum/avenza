@@ -21,7 +21,7 @@ import { AvenzaLogo } from './AvenzaLogo'
 import { resetDemoDataset, resetSimulation } from '../api/client'
 
 const ADMIN_NAV = [
-  { to: '/', label: 'Network Overview', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Network Overview', icon: LayoutDashboard },
   { to: '/facilities', label: 'Facilities Management', icon: Building2 },
   { to: '/users', label: 'Users & Access', icon: Users },
   { to: '/inventory', label: 'Network Inventory', icon: Boxes },
@@ -34,7 +34,7 @@ const ADMIN_NAV = [
 ]
 
 const COORDINATOR_NAV = [
-  { to: '/', label: 'My Hospital Overview', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'My Hospital Overview', icon: LayoutDashboard },
   { to: '/inventory', label: 'My Inventory & Batches', icon: Boxes },
   { to: '/expiry', label: 'Batch & Expiry Risk', icon: Clock },
   { to: '/stockouts', label: 'Stockout Alerts', icon: Activity },
@@ -43,14 +43,14 @@ const COORDINATOR_NAV = [
 ]
 
 const PROCUREMENT_NAV = [
-  { to: '/', label: 'Procurement Overview', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Procurement Overview', icon: LayoutDashboard },
   { to: '/procurement', label: 'Orders & Recommendations', icon: ShoppingCart },
   { to: '/suppliers', label: 'Suppliers & Lead Times', icon: Truck },
   { to: '/stockouts', label: 'Medicine Requirements', icon: Activity },
 ]
 
 const ANALYST_NAV = [
-  { to: '/', label: 'Network Overview', icon: LayoutDashboard },
+  { to: '/dashboard', label: 'Network Overview', icon: LayoutDashboard },
   { to: '/facilities', label: 'Facilities', icon: Building2 },
   { to: '/inventory', label: 'Inventory', icon: Boxes },
   { to: '/stockouts', label: 'Stockout Intelligence', icon: Activity },
@@ -125,7 +125,7 @@ export function Layout({
           <NavLink
             key={to}
             to={to}
-            end={to === '/'}
+            end={to === '/dashboard'}
             onClick={() => setMobileOpen(false)}
             className={({ isActive }) =>
               `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${

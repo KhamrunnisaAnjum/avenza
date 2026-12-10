@@ -10,7 +10,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ArrowRight } from 'lucide-react'
 import {
   fetchDashboard,
   fetchExpiry,
@@ -18,141 +17,13 @@ import {
   fetchRedistribution,
   fetchSuppliers,
 } from '../api/client'
+import { AdminDashboard } from './AdminDashboard'
 import {
   ErrorState,
   LoadingState,
   MetricCard,
   StatusBadge,
 } from '../components/StatusBadge'
-
-function AdminOverview({ data }) {
-  const impact = data.impact_summary
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard
-          title="Connected Hospitals"
-          value={data.total_facilities}
-          subtitle={`${data.medicines_monitored} medicines monitored`}
-          badge={<StatusBadge label="Healthy" />}
-        />
-        <MetricCard
-          title="Critical Shortages"
-          value={data.critical_stockout_alerts}
-          subtitle={`${data.high_stockout_alerts} high-risk items (4–7d)`}
-          badge={<StatusBadge label="Critical" />}
-        />
-        <MetricCard
-          title="Expiry Risk Units"
-          value={impact.potential_wastage_units}
-          subtitle={`${impact.confirmed_wastage_units} already expired`}
-          badge={<StatusBadge label="Warning" />}
-        />
-        <MetricCard
-          title="Pending Redistributions"
-          value={data.pending_transfer_recommendations}
-          subtitle={`${data.procurement_requirements} procurement orders needed`}
-          badge={<StatusBadge label="Feasible" />}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <section className="lg:col-span-7 rounded-xl border border-slate-200/80 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">
-                Hospital Expiry Exposure &amp; Rescue Potential
-              </h2>
-              <p className="text-xs text-slate-500">
-                Potential wastage vs. transferable surplus across all connected hospitals
-              </p>
-            </div>
-          </div>
-          <div className="mt-4 h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data.expiry_exposure_by_facility}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-                <XAxis dataKey="facility" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-                <Bar dataKey="potential_wastage_units" name="Potential Wastage" fill="#F59E0B" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="potentially_transferable_units" name="Transferable" fill="#0D9488" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="confirmed_wastage_units" name="Expired" fill="#E11D48" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
-            <span><strong className="text-slate-900">{impact.potential_stockouts_addressed}</strong> shortages addressable</span>
-            <span><strong className="text-slate-900">{impact.medicine_units_potentially_rescued_from_expiry}</strong> units rescue-eligible</span>
-            <span><strong className="text-slate-900">{impact.approved_transfers_count}</strong> transfers approved</span>
-          </div>
-        </section>
-
-        <section className="lg:col-span-5 rounded-xl border border-slate-200/80 bg-white p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900">Network-Wide Alerts</h2>
-              <p className="text-xs text-slate-500">Shortest stockout runway across facilities</p>
-            </div>
-            <Link to="/redistribution" className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800">
-              Redistribution <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="divide-y divide-slate-100 flex-1">
-            {data.critical_alerts.slice(0, 5).map((alert) => (
-              <div key={`${alert.facility_id}-${alert.medicine_id}`} className="flex items-center justify-between gap-3 py-2.5 text-xs">
-                <div className="min-w-0">
-                  <p className="truncate font-medium text-slate-900">{alert.medicine_name}</p>
-                  <p className="truncate text-[11px] text-slate-500">{alert.facility_name} · {alert.usable_stock} {alert.unit}</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-semibold text-slate-800 tabular-nums">{alert.days_until_stockout ?? '—'}d</span>
-                  <StatusBadge label={alert.risk_level} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <section className="rounded-xl border border-slate-200/80 bg-white p-5">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-semibold text-slate-900">Hospital Comparison</h2>
-          <Link to="/facilities" className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800">
-            Manage Hospitals <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                <th className="py-2 pr-4 font-medium">Hospital</th>
-                <th className="py-2 pr-4 font-medium">Type</th>
-                <th className="py-2 pr-4 font-medium text-right">Usable Units</th>
-                <th className="py-2 pr-4 font-medium text-right">Critical</th>
-                <th className="py-2 pr-4 font-medium text-right">Expiry Batches</th>
-                <th className="py-2 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {data.facility_statuses.map((fac) => (
-                <tr key={fac.id}>
-                  <td className="py-2.5 pr-4 font-medium text-slate-900">{fac.name}</td>
-                  <td className="py-2.5 pr-4 text-slate-600">{fac.facility_type}</td>
-                  <td className="py-2.5 pr-4 text-right tabular-nums">{fac.total_usable_units.toLocaleString()}</td>
-                  <td className="py-2.5 pr-4 text-right font-semibold text-rose-700 tabular-nums">{fac.critical_shortages}</td>
-                  <td className="py-2.5 pr-4 text-right text-amber-700 tabular-nums">{fac.expiry_risk_batches}</td>
-                  <td className="py-2.5"><StatusBadge label={fac.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  )
-}
 
 function CoordinatorOverview({ data, user, expiryBatches, transfers }) {
   const myFacility = data.facility_statuses[0]
@@ -408,7 +279,7 @@ export function DashboardPage({ user, refreshTrigger }) {
       ) : role === 'Procurement Officer' ? (
         <ProcurementOverview procData={extra.procData} suppliers={extra.suppliers} />
       ) : (
-        <AdminOverview data={data} />
+        <AdminDashboard data={data} onRefresh={load} />
       )}
       <p className="text-[11px] text-slate-400">{data.impact_summary?.disclaimer}</p>
     </div>

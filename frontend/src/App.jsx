@@ -1,5 +1,5 @@
 import React, { Component, useCallback, useEffect, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   fetchCurrentUser,
   fetchSimulationStatus,
@@ -15,6 +15,7 @@ import { DashboardPage } from './pages/DashboardPage'
 import { ExpiryPage } from './pages/ExpiryPage'
 import { FacilitiesPage } from './pages/FacilitiesPage'
 import { InventoryPage } from './pages/InventoryPage'
+import { LandingPage } from './pages/LandingPage'
 import { ProcurementPage } from './pages/ProcurementPage'
 import { RedistributionPage } from './pages/RedistributionPage'
 import { SimulatorPage } from './pages/SimulatorPage'
@@ -47,7 +48,7 @@ class ErrorBoundary extends Component {
               }}
               className="mt-4 rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
             >
-              Return to Overview
+              Return to home
             </button>
           </div>
         </div>
@@ -59,6 +60,7 @@ class ErrorBoundary extends Component {
 
 function AppShell() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [user, setUser] = useState(null)
   const [authChecking, setAuthChecking] = useState(true)
   const [refreshTrigger, setRefreshTrigger] = useState(0)
@@ -111,7 +113,7 @@ function AppShell() {
   const handleAuthenticated = useCallback(
     (authenticatedUser) => {
       setUser(authenticatedUser)
-      navigate('/', { replace: true })
+      navigate('/dashboard', { replace: true })
     },
     [navigate]
   )
@@ -127,7 +129,25 @@ function AppShell() {
   }
 
   if (!user) {
-    return <AuthPage onAuthenticated={handleAuthenticated} />
+    return (
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route
+          path="/login"
+          element={<AuthPage onAuthenticated={handleAuthenticated} />}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    )
+  }
+
+  // The landing page stays at "/" even for signed-in users; the app lives under /dashboard.
+  if (location.pathname === '/') {
+    return <LandingPage user={user} />
+  }
+
+  if (location.pathname === '/login') {
+    return <Navigate to="/dashboard" replace />
   }
 
   return (
@@ -140,7 +160,7 @@ function AppShell() {
     >
       <Routes>
         <Route
-          path="/"
+          path="/dashboard"
           element={<DashboardPage user={user} refreshTrigger={refreshTrigger} />}
         />
         <Route
@@ -209,7 +229,7 @@ function AppShell() {
         {user.role === 'Network Administrator' && (
           <Route path="/users" element={<AdminUsersPage />} />
         )}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </Layout>
   )
