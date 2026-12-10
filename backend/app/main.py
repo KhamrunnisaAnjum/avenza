@@ -97,8 +97,8 @@ def reset_demo_dataset(
     _admin: User = Depends(require_admin),
 ):
     """Restore the simulated demonstration dataset to its initial seeded state."""
-    simulation_store.reset()
     result = seed_database(db, force_reset=True)
+    simulation_store.reset()
     return {
         "message": "Simulated demonstration dataset restored to baseline.",
         "details": result,

@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import User
 from app.schemas import DashboardResponse, FacilitySummary, ImpactSummary
-from app.services.auth import ROLE_COORDINATOR, get_current_user
-from app.services.network_engine import compute_network_intelligence
+from app.services.auth import coordinator_facility_id, get_current_user
+from app.services.network_engine import compute_impact_summary, compute_network_intelligence
 from app.services.simulation import simulation_store
 
 router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
@@ -74,15 +74,10 @@ def get_dashboard(
     current_user: User = Depends(get_current_user),
 ) -> DashboardResponse:
     """Return calculated Command Center dashboard metrics, charts, and alerts."""
+    scoped_fac_id = coordinator_facility_id(current_user)
     active_scenario = simulation_store.get()
     snapshot = compute_network_intelligence(db, scenario=active_scenario)
     facility_summaries = build_facility_summaries(snapshot)
-
-    scoped_fac_id = (
-        current_user.facility_id
-        if current_user.role == ROLE_COORDINATOR and current_user.facility_id
-        else None
-    )
 
     preds = snapshot.stockout_predictions
     exps = snapshot.expiry_risks
@@ -113,7 +108,7 @@ def get_dashboard(
     facility_stock_distribution = [
         {
             "facility_id": fs.id,
-            "facility": fs.name.split(" ")[0] + " " + fs.name.split(" ")[1],
+            "facility": " ".join(fs.name.split()[:2]),
             "full_name": fs.name,
             "usable_units": fs.total_usable_units,
             "critical_shortages": fs.critical_shortages,
@@ -127,7 +122,7 @@ def get_dashboard(
         fac_exp = [e for e in exps if e.facility_id == fac.id]
         expiry_exposure_by_facility.append(
             {
-                "facility": fac.name.split(" ")[0] + " " + fac.name.split(" ")[1],
+                "facility": " ".join(fac.name.split()[:2]),
                 "full_name": fac.name,
                 "potential_wastage_units": sum(
                     e.potential_wastage_units for e in fac_exp
@@ -173,13 +168,28 @@ def get_dashboard(
         facility_statuses=facility_summaries,
         critical_alerts=critical_alerts,
         recent_recommendations=transfers[:6],
-        impact_summary=snapshot.impact_summary,
+        impact_summary=_scoped_impact(snapshot, scoped_fac_id),
+    )
+
+
+def _scoped_impact(snapshot, facility_id: int | None) -> ImpactSummary:
+    if facility_id is None:
+        return snapshot.impact_summary
+    return compute_impact_summary(
+        [p for p in snapshot.stockout_predictions if p.facility_id == facility_id],
+        [e for e in snapshot.expiry_risks if e.facility_id == facility_id],
+        [t for t in snapshot.feasible_transfers if facility_id in (t.donor_facility_id, t.receiver_facility_id)],
+        [p for p in snapshot.procurement_recommendations if p.facility_id == facility_id],
+        [t for t in snapshot.transfers if facility_id in (t.donor_facility_id, t.receiver_facility_id)],
     )
 
 
 @router.get("/impact", response_model=ImpactSummary)
-def get_impact_analysis(db: Session = Depends(get_db)) -> ImpactSummary:
-    """Return calculated simulated network impact summary."""
-    active_scenario = simulation_store.get()
-    snapshot = compute_network_intelligence(db, scenario=active_scenario)
-    return snapshot.impact_summary
+def get_impact_analysis(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> ImpactSummary:
+    """Return simulated impact for the network or the coordinator's facility."""
+    scope = coordinator_facility_id(current_user)
+    snapshot = compute_network_intelligence(db, scenario=simulation_store.get())
+    return _scoped_impact(snapshot, scope)

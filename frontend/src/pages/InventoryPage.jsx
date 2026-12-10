@@ -23,7 +23,7 @@ import {
   StatusBadge,
 } from '../components/StatusBadge'
 
-export function InventoryPage({ user, refreshTrigger, onGlobalRefresh }) {
+export function InventoryPage({ user, refreshTrigger }) {
   const canManageInventory =
     user?.role === 'Network Administrator' ||
     user?.role === 'Hospital Inventory Coordinator'
@@ -56,7 +56,12 @@ export function InventoryPage({ user, refreshTrigger, onGlobalRefresh }) {
         }),
         fetchFacilities(),
       ])
-      setItems(invRes.items || [])
+      const nextItems = invRes.items || []
+      setItems(nextItems)
+      setSelectedItem((previous) => {
+        if (!previous) return previous
+        return nextItems.find((item) => item.facility_id === previous.facility_id && item.medicine_id === previous.medicine_id) || previous
+      })
       setFacilities(facRes.facilities || [])
     } catch (err) {
       setError(err?.response?.data?.detail || err.message || 'Failed to load inventory')
@@ -81,6 +86,9 @@ export function InventoryPage({ user, refreshTrigger, onGlobalRefresh }) {
     try {
       const res = await fetchConsumptionHistory(item.facility_id, item.medicine_id)
       setHistory(res.history || [])
+    } catch (err) {
+      setHistory([])
+      setActionMsg(err?.response?.data?.detail || 'Failed to load consumption history.')
     } finally {
       setHistoryLoading(false)
     }
@@ -104,7 +112,6 @@ export function InventoryPage({ user, refreshTrigger, onGlobalRefresh }) {
       setBatchCode('')
       setBatchExpiry('')
       await load()
-      onGlobalRefresh?.()
     } catch (err) {
       setActionMsg(err?.response?.data?.detail || 'Failed to add batch.')
     } finally {
@@ -131,7 +138,6 @@ export function InventoryPage({ user, refreshTrigger, onGlobalRefresh }) {
       )
       setHistory(hist.history || [])
       await load()
-      onGlobalRefresh?.()
     } catch (err) {
       setActionMsg(err?.response?.data?.detail || 'Failed to log consumption.')
     } finally {
@@ -153,16 +159,18 @@ export function InventoryPage({ user, refreshTrigger, onGlobalRefresh }) {
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
+            aria-label="Search inventory"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search medicine, category, or facility..."
-            className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs focus:border-teal-600 focus:outline-none"
+            className="w-full rounded-lg border border-slate-200 pl-9 pr-3 py-2 text-xs focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
           />
         </div>
         <select
+          aria-label="Filter inventory by facility"
           value={facilityFilter}
           onChange={(e) => setFacilityFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
         >
           <option value="">All Facilities</option>
           {facilities.map((f) => (
@@ -172,9 +180,10 @@ export function InventoryPage({ user, refreshTrigger, onGlobalRefresh }) {
           ))}
         </select>
         <select
+          aria-label="Filter inventory by stock status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
         >
           <option value="">All Statuses</option>
           <option value="Critical">Critical (0–3d)</option>

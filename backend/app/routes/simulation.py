@@ -12,6 +12,13 @@ from app.services.simulation import run_crisis_simulation, simulation_store
 router = APIRouter(prefix="/api/simulation", tags=["Crisis Simulator"])
 
 
+@router.get("/state")
+def get_simulation_state():
+    """Return banner state without loading inventory or running the simulator."""
+    scenario = simulation_store.get()
+    return {"simulation_active": scenario is not None, "scenario": scenario}
+
+
 @router.get("/status", response_model=SimulationResultResponse)
 def get_simulation_status(db: Session = Depends(get_db)) -> SimulationResultResponse:
     """Get current simulation state and baseline-vs-simulated comparison."""

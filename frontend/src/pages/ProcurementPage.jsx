@@ -12,7 +12,7 @@ import {
   StatusBadge,
 } from '../components/StatusBadge'
 
-export function ProcurementPage({ user, refreshTrigger, onGlobalRefresh }) {
+export function ProcurementPage({ user, refreshTrigger }) {
   const canConfirmPO =
     user?.role === 'Network Administrator' || user?.role === 'Procurement Officer'
   const [data, setData] = useState(null)
@@ -52,7 +52,6 @@ export function ProcurementPage({ user, refreshTrigger, onGlobalRefresh }) {
       })
       setToast({ type: 'success', text: res.message })
       await load()
-      onGlobalRefresh?.()
     } catch (err) {
       setToast({
         type: 'error',
@@ -76,7 +75,6 @@ export function ProcurementPage({ user, refreshTrigger, onGlobalRefresh }) {
       const res = await updatePurchaseOrderStatus(po.id, status)
       setToast({ type: 'success', text: res.message })
       await load()
-      onGlobalRefresh?.()
     } catch (err) {
       setToast({
         type: 'error',

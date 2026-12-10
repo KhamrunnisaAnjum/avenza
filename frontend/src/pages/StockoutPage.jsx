@@ -23,46 +23,61 @@ export function StockoutPage({ refreshTrigger }) {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  const load = async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const [stockRes, facRes, medRes] = await Promise.all([
-        fetchStockouts({
-          facility_id: facilityFilter || undefined,
-          medicine_id: medicineFilter || undefined,
-          severity: severityFilter || undefined,
-        }),
-        fetchFacilities(),
-        fetchMedicines(),
-      ])
-      setPredictions(stockRes.predictions || [])
-      setFacilities(facRes.facilities || [])
-      setMedicines(medRes.medicines || [])
-    } catch (err) {
-      setError(err?.response?.data?.detail || err.message || 'Failed to load stockout predictions')
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [selectorError, setSelectorError] = useState(null)
+  const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
-    load()
-  }, [refreshTrigger, facilityFilter, medicineFilter, severityFilter])
+    let current = true
+    setSelectorError(null)
+    Promise.all([fetchFacilities(), fetchMedicines()])
+      .then(([facRes, medRes]) => {
+        if (!current) return
+        setFacilities(facRes.facilities || [])
+        setMedicines(medRes.medicines || [])
+      })
+      .catch((err) => {
+        if (current) setSelectorError(err?.response?.data?.detail || err.message || 'Failed to load stockout filters')
+      })
+    return () => { current = false }
+  }, [refreshTrigger, retryCount])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoading(true)
+    setError(null)
+    fetchStockouts({
+      facility_id: facilityFilter || undefined,
+      medicine_id: medicineFilter || undefined,
+      severity: severityFilter || undefined,
+    }, controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) setPredictions(res.predictions || [])
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) setError(err?.response?.data?.detail || err.message || 'Failed to load stockout predictions')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [refreshTrigger, retryCount, facilityFilter, medicineFilter, severityFilter])
 
   if (loading && predictions.length === 0) {
     return <LoadingState message="Calculating stockout forecasts..." />
   }
-  if (error) return <ErrorState message={error} onRetry={load} />
+  if (error || selectorError) {
+    return <ErrorState message={error || selectorError} onRetry={() => setRetryCount((count) => count + 1)} />
+  }
 
   return (
     <div className="space-y-5">
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <select
+          aria-label="Filter stockouts by facility"
           value={facilityFilter}
           onChange={(e) => setFacilityFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
         >
           <option value="">All Facilities</option>
           {facilities.map((f) => (
@@ -73,9 +88,10 @@ export function StockoutPage({ refreshTrigger }) {
         </select>
 
         <select
+          aria-label="Filter stockouts by medicine"
           value={medicineFilter}
           onChange={(e) => setMedicineFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
         >
           <option value="">All Medicines</option>
           {medicines.map((m) => (
@@ -86,9 +102,10 @@ export function StockoutPage({ refreshTrigger }) {
         </select>
 
         <select
+          aria-label="Filter stockouts by risk tier"
           value={severityFilter}
           onChange={(e) => setSeverityFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
         >
           <option value="">All Risk Tiers</option>
           <option value="Critical">Critical (0–3 days)</option>

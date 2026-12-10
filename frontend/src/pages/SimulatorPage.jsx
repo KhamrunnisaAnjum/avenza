@@ -52,7 +52,7 @@ const SCENARIO_PRESETS = [
   },
 ]
 
-export function SimulatorPage({ refreshTrigger, onGlobalRefresh }) {
+export function SimulatorPage({ refreshTrigger, onSimulationChange }) {
   const [facilities, setFacilities] = useState([])
   const [medicines, setMedicines] = useState([])
   const [result, setResult] = useState(null)
@@ -137,7 +137,7 @@ export function SimulatorPage({ refreshTrigger, onGlobalRefresh }) {
       }
       const res = await runSimulation(payload)
       setResult(res)
-      onGlobalRefresh?.()
+      onSimulationChange?.(res)
     } catch (err) {
       setError(err?.response?.data?.detail || err.message || 'Simulation run failed')
     } finally {
@@ -151,7 +151,7 @@ export function SimulatorPage({ refreshTrigger, onGlobalRefresh }) {
     try {
       const res = await resetSimulation()
       setResult(res)
-      onGlobalRefresh?.()
+      onSimulationChange?.(res)
     } catch (err) {
       setError(err?.response?.data?.detail || err.message || 'Reset failed')
     } finally {

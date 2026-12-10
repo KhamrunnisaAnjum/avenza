@@ -9,7 +9,7 @@ from app.database import get_db
 from app.models import Facility, User
 from app.routes.dashboard import build_facility_summaries
 from app.schemas import CreateFacilityRequest, UpdateFacilityRequest
-from app.services.auth import ROLE_COORDINATOR, get_current_user, require_admin
+from app.services.auth import coordinator_facility_id, get_current_user, require_admin
 from app.services.network_engine import compute_network_intelligence
 from app.services.simulation import simulation_store
 
@@ -22,10 +22,11 @@ def list_facilities(
     current_user: User = Depends(get_current_user),
 ):
     """List healthcare facilities (scoped to assigned hospital for Coordinators)."""
+    scope = coordinator_facility_id(current_user)
     snapshot = compute_network_intelligence(db, scenario=simulation_store.get())
     summaries = build_facility_summaries(snapshot)
-    if current_user.role == ROLE_COORDINATOR and current_user.facility_id:
-        summaries = [f for f in summaries if f.id == current_user.facility_id]
+    if scope is not None:
+        summaries = [f for f in summaries if f.id == scope]
     return {
         "is_simulated_data": True,
         "simulation_active": simulation_store.get() is not None,
@@ -40,15 +41,7 @@ def get_facility_detail(
     current_user: User = Depends(get_current_user),
 ):
     """Get detailed inventory, stockout risks, and expiry exposure for a facility."""
-    if (
-        current_user.role == ROLE_COORDINATOR
-        and current_user.facility_id
-        and facility_id != current_user.facility_id
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Hospital Inventory Coordinators can only view their assigned hospital.",
-        )
+    coordinator_facility_id(current_user, facility_id)
     snapshot = compute_network_intelligence(db, scenario=simulation_store.get())
     summaries = {f.id: f for f in build_facility_summaries(snapshot)}
     summary = summaries.get(facility_id)

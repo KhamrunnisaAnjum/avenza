@@ -24,6 +24,7 @@ from app.services.auth import (
     ROLE_COORDINATOR,
     ROLE_PROCUREMENT,
     create_access_token,
+    coordinator_facility_id,
     get_current_user,
     hash_password,
     require_admin,
@@ -185,6 +186,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthTokenResp
             detail="Account is deactivated.",
         )
 
+    coordinator_facility_id(user)
     token = create_access_token(user)
     return AuthTokenResponse(access_token=token, user=_serialize_user(user))
 
@@ -303,10 +305,12 @@ def update_user(
     if not target:
         raise HTTPException(status_code=404, detail="User not found.")
 
-    if payload.role is not None:
-        if payload.role not in ALL_MANAGED_ROLES:
-            raise HTTPException(status_code=400, detail=f"Invalid role '{payload.role}'.")
-        target.role = payload.role
+    if payload.role is not None and payload.role not in ALL_MANAGED_ROLES:
+        raise HTTPException(status_code=400, detail=f"Invalid role '{payload.role}'.")
+    new_role = payload.role if payload.role is not None else target.role
+    if new_role == ROLE_COORDINATOR and payload.facility_id is None and target.facility_id is None:
+        raise HTTPException(status_code=400, detail="Assign a hospital to this coordinator.")
+    target.role = new_role
 
     if payload.facility_id is not None:
         fac = db.query(Facility).filter(Facility.id == payload.facility_id).first()

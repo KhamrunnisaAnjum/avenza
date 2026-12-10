@@ -50,8 +50,8 @@ export function StatusBadge({ label }) {
 
 export function LoadingState({ message = 'Loading...' }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-white py-16 text-slate-500">
-      <div className="mb-3 h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-teal-700" />
+    <div role="status" className="flex flex-col items-center justify-center rounded-xl border border-slate-200/80 bg-white py-16 text-slate-500">
+      <div aria-hidden="true" className="mb-3 h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-teal-700" />
       <p className="text-xs font-medium">{message}</p>
     </div>
   )
@@ -60,8 +60,10 @@ export function LoadingState({ message = 'Loading...' }) {
 export function ErrorState({ message, onRetry }) {
   return (
     <div className="rounded-xl border border-rose-200 bg-white p-5 text-slate-800">
-      <p className="text-xs font-semibold text-rose-700">Request failed</p>
-      <p className="mt-1 text-xs text-slate-600">{message}</p>
+      <div role="alert">
+        <p className="text-xs font-semibold text-rose-700">Request failed</p>
+        <p className="mt-1 text-xs text-slate-600">{message}</p>
+      </div>
       {onRetry && (
         <button
           onClick={onRetry}

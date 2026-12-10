@@ -37,6 +37,17 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error?.response?.status
+    const detail = error?.response?.data?.detail
+    if (Array.isArray(detail)) {
+      error.response.data.detail = detail
+        .map((issue) => {
+          if (typeof issue?.msg !== 'string') return ''
+          const field = Array.isArray(issue.loc) ? issue.loc.slice(1).join('.') : ''
+          return field ? `${field}: ${issue.msg}` : issue.msg
+        })
+        .filter(Boolean)
+        .join('; ') || 'Invalid request.'
+    }
     const url = error?.config?.url || ''
     if (status === 401 && !url.includes('/api/auth/login') && !url.includes('/api/auth/register')) {
       setStoredToken(null)
@@ -91,8 +102,8 @@ export const fetchConsumptionHistory = (facility_id, medicine_id) =>
   api
     .get('/api/consumption', { params: { facility_id, medicine_id } })
     .then((r) => r.data)
-export const fetchStockouts = (params) =>
-  api.get('/api/intelligence/stockouts', { params }).then((r) => r.data)
+export const fetchStockouts = (params, signal) =>
+  api.get('/api/intelligence/stockouts', { params, signal }).then((r) => r.data)
 export const fetchExpiry = (params) =>
   api.get('/api/intelligence/expiry', { params }).then((r) => r.data)
 export const fetchRedistribution = () =>
@@ -113,6 +124,8 @@ export const createSupplier = (payload) =>
   api.post('/api/procurement/suppliers', payload).then((r) => r.data)
 export const updateSupplier = (id, payload) =>
   api.patch(`/api/procurement/suppliers/${id}`, payload).then((r) => r.data)
+export const fetchSimulationState = () =>
+  api.get('/api/simulation/state').then((r) => r.data)
 export const fetchSimulationStatus = () =>
   api.get('/api/simulation/status').then((r) => r.data)
 export const runSimulation = (payload) =>

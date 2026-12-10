@@ -20,11 +20,11 @@ from app.schemas import (
     UpdateMedicineRequest,
 )
 from app.services.auth import (
-    ROLE_COORDINATOR,
+    coordinator_facility_id,
     get_current_user,
     require_inventory_manager,
 )
-from app.services.network_engine import compute_network_intelligence
+from app.services.network_engine import compute_network_forecast
 from app.services.simulation import simulation_store
 
 router = APIRouter(prefix="/api", tags=["Inventory & Medicines"])
@@ -128,13 +128,13 @@ def list_inventory(
     current_user: User = Depends(get_current_user),
 ):
     """Return facility-medicine inventory with batch-level drilldown."""
-    if current_user.role == ROLE_COORDINATOR and current_user.facility_id:
-        facility_id = current_user.facility_id
-    snapshot = compute_network_intelligence(db, scenario=simulation_store.get())
+    scope = coordinator_facility_id(current_user)
+    if scope is not None:
+        facility_id = scope
+    snapshot = compute_network_forecast(db, scenario=simulation_store.get())
     ref = snapshot.reference_date
     fac_map = {f.id: f for f in snapshot.facilities}
     med_map = {m.id: m for m in snapshot.medicines}
-    pred_map = {(p.facility_id, p.medicine_id): p for p in snapshot.stockout_predictions}
 
     batches_by_pair: dict[tuple[int, int], list] = {}
     for b in snapshot.batches:
@@ -217,8 +217,10 @@ def get_consumption_history(
     facility_id: int,
     medicine_id: int,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Return historical daily consumption for a facility-medicine pair."""
+    coordinator_facility_id(current_user, facility_id)
     records = (
         db.query(ConsumptionRecord)
         .filter(
@@ -249,14 +251,7 @@ def add_inventory_batch(
     current_user: User = Depends(require_inventory_manager),
 ):
     """Add or update a medicine batch at a hospital (Coordinator scoped to own hospital)."""
-    if (
-        current_user.role == ROLE_COORDINATOR
-        and current_user.facility_id != payload.facility_id
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Hospital Inventory Coordinators can only manage their assigned hospital.",
-        )
+    coordinator_facility_id(current_user, payload.facility_id)
 
     fac = db.query(Facility).filter(Facility.id == payload.facility_id).first()
     med = db.query(Medicine).filter(Medicine.id == payload.medicine_id).first()
@@ -306,14 +301,7 @@ def update_inventory_batch(
     batch = db.query(InventoryBatch).filter(InventoryBatch.id == batch_id).first()
     if not batch:
         raise HTTPException(status_code=404, detail="Batch not found.")
-    if (
-        current_user.role == ROLE_COORDINATOR
-        and current_user.facility_id != batch.facility_id
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Hospital Inventory Coordinators can only edit batches at their assigned hospital.",
-        )
+    coordinator_facility_id(current_user, batch.facility_id)
 
     if payload.quantity is not None:
         batch.quantity = payload.quantity
@@ -333,14 +321,7 @@ def log_consumption(
     current_user: User = Depends(require_inventory_manager),
 ):
     """Log or update daily medicine consumption for a hospital."""
-    if (
-        current_user.role == ROLE_COORDINATOR
-        and current_user.facility_id != payload.facility_id
-    ):
-        raise HTTPException(
-            status_code=403,
-            detail="Hospital Inventory Coordinators can only update consumption at their assigned hospital.",
-        )
+    coordinator_facility_id(current_user, payload.facility_id)
 
     fac = db.query(Facility).filter(Facility.id == payload.facility_id).first()
     med = db.query(Medicine).filter(Medicine.id == payload.medicine_id).first()

@@ -2,7 +2,7 @@ import React, { Component, useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   fetchCurrentUser,
-  fetchSimulationStatus,
+  fetchSimulationState,
   getStoredToken,
   registerUnauthorizedHandler,
   setStoredToken,
@@ -91,20 +91,21 @@ function AppShell() {
       .finally(() => setAuthChecking(false))
   }, [])
 
-  const syncSimulationBanner = useCallback(async () => {
-    if (!user) return
-    try {
-      const sim = await fetchSimulationStatus()
-      setSimulationActive(Boolean(sim.simulation_active))
-      setActiveScenario(sim.scenario || null)
-    } catch {
-      // Ignore transient status sync error
-    }
-  }, [user])
+  const updateSimulationBanner = useCallback((sim) => {
+    setSimulationActive(Boolean(sim.simulation_active))
+    setActiveScenario(sim.scenario || null)
+  }, [])
 
   useEffect(() => {
-    syncSimulationBanner()
-  }, [refreshTrigger, syncSimulationBanner])
+    if (!user) return
+    let current = true
+    fetchSimulationState()
+      .then((sim) => {
+        if (current) updateSimulationBanner(sim)
+      })
+      .catch(() => { /* Keep the last known state during transient errors. */ })
+    return () => { current = false }
+  }, [user, refreshTrigger, updateSimulationBanner])
 
   const handleGlobalRefresh = useCallback(() => {
     setRefreshTrigger((prev) => prev + 1)
@@ -175,7 +176,7 @@ function AppShell() {
         />
         <Route
           path="/inventory"
-          element={<InventoryPage user={user} refreshTrigger={refreshTrigger} onGlobalRefresh={handleGlobalRefresh} />}
+          element={<InventoryPage user={user} refreshTrigger={refreshTrigger} />}
         />
         <Route
           path="/stockouts"
@@ -188,30 +189,19 @@ function AppShell() {
         <Route
           path="/redistribution"
           element={
-            <RedistributionPage
-              user={user}
-              refreshTrigger={refreshTrigger}
-              onGlobalRefresh={handleGlobalRefresh}
-            />
+            <RedistributionPage user={user} refreshTrigger={refreshTrigger} />
           }
         />
         <Route
           path="/procurement"
           element={
-            <ProcurementPage
-              user={user}
-              refreshTrigger={refreshTrigger}
-              onGlobalRefresh={handleGlobalRefresh}
-            />
+            <ProcurementPage user={user} refreshTrigger={refreshTrigger} />
           }
         />
         <Route
           path="/simulator"
           element={
-            <SimulatorPage
-              refreshTrigger={refreshTrigger}
-              onGlobalRefresh={handleGlobalRefresh}
-            />
+            <SimulatorPage refreshTrigger={refreshTrigger} onSimulationChange={updateSimulationBanner} />
           }
         />
         {(user.role === 'Network Administrator' ||

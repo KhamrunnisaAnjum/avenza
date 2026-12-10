@@ -11,6 +11,7 @@ from datetime import date, timedelta
 import math
 from typing import Optional
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -34,7 +35,9 @@ from app.services.auth import (
 def ensure_default_users(db: Session, st_jude: Optional[Facility] = None) -> None:
     """Create the 3 role-based demonstration accounts if missing."""
     if st_jude is None:
-        st_jude = db.query(Facility).order_by(Facility.id).first()
+        st_jude = db.query(Facility).filter_by(name="St. Jude Metro General").first()
+        if st_jude is None:
+            st_jude = db.query(Facility).order_by(Facility.id).first()
 
     demo_accounts = [
         {
@@ -63,10 +66,9 @@ def ensure_default_users(db: Session, st_jude: Optional[Facility] = None) -> Non
         },
     ]
 
-    created = False
     for acc in demo_accounts:
         existing = db.query(User).filter(User.email == acc["email"]).first()
-        if not existing:
+        if existing is None:
             db.add(
                 User(
                     full_name=acc["full_name"],
@@ -79,9 +81,9 @@ def ensure_default_users(db: Session, st_jude: Optional[Facility] = None) -> Non
                     is_active=True,
                 )
             )
-            created = True
-    if created:
-        db.commit()
+        elif existing.role == ROLE_COORDINATOR and existing.facility_id is None and st_jude:
+            existing.facility_id = st_jude.id
+            existing.facility_name = st_jude.name
 
 
 def seed_database(
@@ -92,18 +94,9 @@ def seed_database(
     """Seed minimal deterministic simulated data if empty (or reset when force_reset=True)."""
     ref = reference_date or date.today()
 
-    if force_reset:
-        db.query(Transfer).delete()
-        db.query(PurchaseOrder).delete()
-        db.query(ConsumptionRecord).delete()
-        db.query(InventoryBatch).delete()
-        db.query(Medicine).delete()
-        db.query(Supplier).delete()
-        db.query(Facility).delete()
-        db.commit()
-
-    if db.query(Facility).count() > 0:
+    if not force_reset and db.query(Facility.id).first() is not None:
         ensure_default_users(db)
+        db.commit()
         return {"seeded": False, "message": "Database already populated."}
 
     # 1. 3 Healthcare Facilities
@@ -133,10 +126,37 @@ def seed_database(
             "contact_information": "dispensary@valley.avenza.health",
         },
     ]
+    existing_facilities: dict[str, Facility] = {}
+    if force_reset:
+        db.query(Transfer).delete()
+        db.query(PurchaseOrder).delete()
+        db.query(ConsumptionRecord).delete()
+        db.query(InventoryBatch).delete()
+        db.query(Medicine).delete()
+        db.query(Supplier).delete()
+
+        # Keep facility identities referenced by users. Restore the demo facilities in place.
+        demo_facility_names = [item["name"] for item in facilities_data]
+        assigned_ids = select(User.facility_id).where(User.facility_id.is_not(None))
+        db.query(Facility).filter(
+            Facility.name.not_in(demo_facility_names),
+            Facility.id.not_in(assigned_ids),
+        ).delete(synchronize_session=False)
+        existing_facilities = {
+            facility.name: facility
+            for facility in db.query(Facility).filter(Facility.name.in_(demo_facility_names))
+        }
+
     facilities: list[Facility] = []
     for item in facilities_data:
-        fac = Facility(**item)
-        db.add(fac)
+        fac = existing_facilities.get(item["name"])
+        if fac is None:
+            fac = Facility(**item)
+            db.add(fac)
+        else:
+            for field, value in item.items():
+                setattr(fac, field, value)
+            fac.is_active = True
         facilities.append(fac)
     db.flush()
 

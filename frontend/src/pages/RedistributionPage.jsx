@@ -21,7 +21,7 @@ import {
   StatusBadge,
 } from '../components/StatusBadge'
 
-export function RedistributionPage({ user, refreshTrigger, onGlobalRefresh }) {
+export function RedistributionPage({ user, refreshTrigger }) {
   const canRespond =
     user?.role === 'Network Administrator' ||
     user?.role === 'Hospital Inventory Coordinator'
@@ -70,7 +70,6 @@ export function RedistributionPage({ user, refreshTrigger, onGlobalRefresh }) {
           : await rejectTransfer(payload)
       setToast({ type: 'success', text: res.message })
       await load()
-      onGlobalRefresh?.()
     } catch (err) {
       setToast({
         type: 'error',

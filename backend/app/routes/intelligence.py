@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User
-from app.services.auth import ROLE_COORDINATOR, get_current_user
-from app.services.network_engine import compute_network_intelligence
+from app.services.auth import coordinator_facility_id, get_current_user
+from app.services.network_engine import compute_network_forecast, compute_network_intelligence
 from app.services.simulation import simulation_store
 
 router = APIRouter(prefix="/api/intelligence", tags=["Predictive Intelligence"])
@@ -25,9 +25,10 @@ def get_stockout_predictions(
     current_user: User = Depends(get_current_user),
 ):
     """Return predictive stockout analysis with explainable calculations."""
-    if current_user.role == ROLE_COORDINATOR and current_user.facility_id:
-        facility_id = current_user.facility_id
-    snapshot = compute_network_intelligence(db, scenario=simulation_store.get())
+    scope = coordinator_facility_id(current_user)
+    if scope is not None:
+        facility_id = scope
+    snapshot = compute_network_forecast(db, scenario=simulation_store.get())
     preds = snapshot.stockout_predictions
     if facility_id is not None:
         preds = [p for p in preds if p.facility_id == facility_id]
@@ -53,8 +54,9 @@ def get_expiry_analysis(
     current_user: User = Depends(get_current_user),
 ):
     """Return batch-level expiry risk and potential vs confirmed wastage."""
-    if current_user.role == ROLE_COORDINATOR and current_user.facility_id:
-        facility_id = current_user.facility_id
+    scope = coordinator_facility_id(current_user)
+    if scope is not None:
+        facility_id = scope
     snapshot = compute_network_intelligence(db, scenario=simulation_store.get())
     risks = snapshot.expiry_risks
     if facility_id is not None:

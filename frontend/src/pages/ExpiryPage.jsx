@@ -72,9 +72,10 @@ export function ExpiryPage({ refreshTrigger }) {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <select
+          aria-label="Filter expiry risk by facility"
           value={facilityFilter}
           onChange={(e) => setFacilityFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
         >
           <option value="">All Facilities</option>
           {facilities.map((f) => (
@@ -85,9 +86,10 @@ export function ExpiryPage({ refreshTrigger }) {
         </select>
 
         <select
+          aria-label="Filter by expiry risk"
           value={riskFilter}
           onChange={(e) => setRiskFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-700 focus:border-teal-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
         >
           <option value="">All Expiry Risk Tiers</option>
           <option value="Expired">Expired (Confirmed Wastage)</option>

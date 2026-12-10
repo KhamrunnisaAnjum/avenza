@@ -32,16 +32,20 @@ from app.services.redistribution import generate_redistribution_recommendations
 
 
 @dataclass
-class NetworkSnapshot:
+class NetworkForecast:
     reference_date: date
     facilities: list[Facility]
     medicines: list[Medicine]
-    suppliers: list[Supplier]
     batches: list[InventoryBatch]
+    stockout_predictions: list[StockoutPrediction]
+
+
+@dataclass
+class NetworkSnapshot(NetworkForecast):
+    suppliers: list[Supplier]
     consumption_records: list[ConsumptionRecord]
     transfers: list[Transfer]
     purchase_orders: list[PurchaseOrder]
-    stockout_predictions: list[StockoutPrediction]
     expiry_risks: list[ExpiryBatchRisk]
     feasible_transfers: list[RedistributionRecommendation]
     infeasible_transfers: list[RedistributionRecommendation]
@@ -49,10 +53,9 @@ class NetworkSnapshot:
     impact_summary: ImpactSummary
 
 
-def load_network_entities(db: Session) -> dict:
-    """Load all supply network entities cleanly from SQLAlchemy."""
+def load_forecast_entities(db: Session, *, include_history: bool = False) -> dict:
+    """Load forecasting inputs, optionally including operational history."""
     facilities = db.query(Facility).order_by(Facility.id).all()
-    suppliers = db.query(Supplier).order_by(Supplier.id).all()
     medicines = (
         db.query(Medicine)
         .options(joinedload(Medicine.default_supplier))
@@ -61,18 +64,26 @@ def load_network_entities(db: Session) -> dict:
     )
     batches = db.query(InventoryBatch).order_by(InventoryBatch.id).all()
     consumption_records = db.query(ConsumptionRecord).all()
-    transfers = db.query(Transfer).order_by(Transfer.created_at.desc()).all()
-    purchase_orders = db.query(PurchaseOrder).order_by(PurchaseOrder.created_at.desc()).all()
+    transfers = db.query(Transfer).order_by(Transfer.created_at.desc())
+    purchase_orders = db.query(PurchaseOrder).order_by(PurchaseOrder.created_at.desc())
+    if not include_history:
+        transfers = transfers.filter(Transfer.status.in_(("approved", "in_transit")))
+        purchase_orders = purchase_orders.filter(PurchaseOrder.status.in_(("ordered", "in_transit")))
 
     return {
         "facilities": facilities,
-        "suppliers": suppliers,
         "medicines": medicines,
         "batches": batches,
         "consumption_records": consumption_records,
-        "transfers": transfers,
-        "purchase_orders": purchase_orders,
+        "transfers": transfers.all(),
+        "purchase_orders": purchase_orders.all(),
     }
+
+
+def load_network_entities(db: Session) -> dict:
+    data = load_forecast_entities(db, include_history=True)
+    data["suppliers"] = db.query(Supplier).order_by(Supplier.id).all()
+    return data
 
 
 def compute_impact_summary(
@@ -125,15 +136,15 @@ def compute_impact_summary(
     )
 
 
-def compute_network_intelligence(
+def compute_network_forecast(
     db: Session,
     scenario: Optional[SimulationConfig] = None,
     reference_date: Optional[date] = None,
     entities: Optional[dict] = None,
-) -> NetworkSnapshot:
-    """Run all AVENZA analytical engines without mutating database state."""
+) -> NetworkForecast:
+    """Calculate stockout predictions without downstream analytics."""
     ref_date = reference_date or date.today()
-    data = entities or load_network_entities(db)
+    data = entities if entities is not None else load_forecast_entities(db)
 
     stockouts = build_stockout_predictions(
         facilities=data["facilities"],
@@ -145,6 +156,21 @@ def compute_network_intelligence(
         reference_date=ref_date,
         scenario=scenario,
     )
+
+    return NetworkForecast(ref_date, data["facilities"], data["medicines"], data["batches"], stockouts)
+
+
+def compute_network_intelligence(
+    db: Session,
+    scenario: Optional[SimulationConfig] = None,
+    reference_date: Optional[date] = None,
+    entities: Optional[dict] = None,
+) -> NetworkSnapshot:
+    """Run all AVENZA analytical engines without mutating database state."""
+    data = entities or load_network_entities(db)
+    forecast = compute_network_forecast(db, scenario, reference_date, data)
+    ref_date = forecast.reference_date
+    stockouts = forecast.stockout_predictions
 
     expiry_risks = analyze_expiry_risks(
         facilities=data["facilities"],

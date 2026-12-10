@@ -122,6 +122,7 @@ def get_current_user(
             detail="User account not found or inactive.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    coordinator_facility_id(user)
     return user
 
 
@@ -130,6 +131,24 @@ ROLE_COORDINATOR = "Hospital Inventory Coordinator"
 ROLE_PROCUREMENT = "Procurement Officer"
 ROLE_PENDING = "Pending Approval"
 ALL_MANAGED_ROLES = {ROLE_ADMIN, ROLE_COORDINATOR, ROLE_PROCUREMENT, ROLE_PENDING, "Analyst"}
+
+
+def coordinator_facility_id(user: User, *allowed_facility_ids: int) -> int | None:
+    """Return a coordinator's facility scope, rejecting absent or unrelated assignments."""
+    if user.role != ROLE_COORDINATOR:
+        return None
+    facility_id = user.facility_id
+    if facility_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="A hospital assignment is required for this account.",
+        )
+    if allowed_facility_ids and facility_id not in allowed_facility_ids:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Hospital Inventory Coordinators can only access records involving their assigned hospital.",
+        )
+    return facility_id
 
 
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
