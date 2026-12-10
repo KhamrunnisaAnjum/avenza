@@ -279,7 +279,7 @@ export function DashboardPage({ user, refreshTrigger }) {
       ) : role === 'Procurement Officer' ? (
         <ProcurementOverview procData={extra.procData} suppliers={extra.suppliers} />
       ) : (
-        <AdminDashboard data={data} onRefresh={load} />
+        <AdminDashboard data={data} onRefresh={load} canManageSimulation={role === 'Network Administrator'} />
       )}
       <p className="text-[11px] text-slate-400">{data.impact_summary?.disclaimer}</p>
     </div>

@@ -28,9 +28,9 @@ const NAV_LINKS = [
 
 const STATS = [
   { value: '3', label: 'connected facilities' },
+  { value: '3', label: 'suppliers' },
   { value: '7', label: 'medicines tracked' },
-  { value: '35', label: 'days of consumption history' },
-  { value: '7-day', label: 'forecast holdout backtest' },
+  { value: '30', label: 'days of consumption history' },
 ]
 
 const CAPABILITIES = [
@@ -138,15 +138,15 @@ const SNAPSHOT_ROWS = [
   },
   {
     name: 'Mercy Regional Medical',
-    detail: 'Surplus · Batch expiring',
-    chip: '1,240 units',
+    detail: 'Near-expiry batch · Epinephrine',
+    chip: '190 ampoules',
     dot: 'bg-amber-500',
     chipClass: 'bg-amber-50 text-amber-700 ring-amber-100',
   },
   {
     name: 'Valley Community Clinic',
-    detail: 'At risk · Insulin',
-    chip: '5 days',
+    detail: 'Critical · Insulin Glargine',
+    chip: '44 pens',
     dot: 'bg-teal-500',
     chipClass: 'bg-teal-50 text-teal-700 ring-teal-100',
   },
@@ -194,11 +194,10 @@ function NetworkSnapshot() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-[13px] font-semibold text-[#0B2B2B]">Network snapshot</p>
-          <p className="mt-0.5 text-[10.5px] text-[#78908C]">Live risk across three facilities</p>
+          <p className="mt-0.5 text-[10.5px] text-[#78908C]">Seeded scenarios across three facilities</p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF7F4] px-2.5 py-1 text-[9.5px] font-semibold uppercase tracking-wider text-[#16786F]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2A9D8F]" />
-          Live
+          Demo
         </span>
       </div>
 
@@ -425,13 +424,13 @@ export function LandingPage({ user }) {
                 </span>
                 <div>
                   <p className="text-[9px] font-semibold uppercase tracking-wider text-[#829A96]">
-                    Transfer approved
+                    Example transfer
                   </p>
-                  <p className="text-[11px] font-semibold text-[#173B38]">240 units recovered</p>
+                  <p className="text-[11px] font-semibold text-[#173B38]">Epinephrine</p>
                 </div>
               </div>
               <p className="mt-2 text-[9.5px] leading-relaxed text-[#829A96]">
-                Mercy Regional → St. Jude Metro · 7 constraints passed
+                Mercy Regional → St. Jude Metro
               </p>
             </div>
           </div>

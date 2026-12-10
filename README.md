@@ -39,7 +39,7 @@ React + Vite + Tailwind + Recharts (frontend/)
 FastAPI Routers (backend/app/routes/)
   ├── dashboard.py      → Command Center metrics & impact summary
   ├── facilities.py     → Facility network & node inspector
-  ├── inventory.py      → Batch-level inventory & 35-day consumption
+  ├── inventory.py      → Batch-level inventory & daily consumption history
   ├── intelligence.py   → Stockout predictions & FEFO expiry analysis
   ├── redistribution.py → Feasible/infeasible transfers + approve/reject
   ├── procurement.py    → Net reorder points & purchase order creation
@@ -86,7 +86,7 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-- On startup, AVENZA automatically initializes tables and seeds the deterministic demonstration dataset (4 facilities, 4 suppliers, 16 medicines, 35 days of consumption history, near-expiry/expired batches, and initial POs).
+- On startup, AVENZA initializes tables and seeds an unpopulated database with 3 facilities, 3 suppliers, 7 medicines, near-expiry and expired batches, and one incoming purchase order. The seed creates 30 days of consumption history for each of 12 facility–medicine pairs, for 360 daily records in total.
 - Interactive API documentation is available at `http://127.0.0.1:8000/docs`.
 
 ### 2. Frontend Setup
@@ -119,7 +119,7 @@ backend\.venv\Scripts\pytest -v backend\tests\test_avenza_engine.py
 
 ## Demo Walkthrough for Judges
 
-0. **Landing Page (`/`) → Sign In (`/login`)**: The public landing page covers the About section, platform capabilities, how it works and the three demo roles. Press **Sign in** — or a role's *Sign in as …* link — to open `/login`. Pick a role on the sign-in card to auto-fill its demo credentials, then click **Sign in**. All intelligence and operational API routes require a valid JWT Bearer token.
+0. **Landing Page (`/`) → Sign In (`/login`)**: The public landing page previews the seeded network with 3 facilities, 3 suppliers, 7 medicines, and 30 days of consumption history. Press **Sign in** — or a role's *Sign in as …* link — to open `/login`. Pick a role on the sign-in card to auto-fill its demo credentials, then click **Sign in**. All intelligence and operational API routes require a valid JWT Bearer token.
 
    | Role | Email | Password |
    | --- | --- | --- |
@@ -129,12 +129,12 @@ backend\.venv\Scripts\pytest -v backend\tests\test_avenza_engine.py
 
 1. **Overview (`/dashboard`)**: Review network KPIs, risk distribution, expiry exposure, and estimated impact metrics.
 2. **Facilities (`/facilities`)**: Inspect the interactive facility topology map and active feasible transfer corridors.
-3. **Inventory (`/inventory`)**: Filter medicines, inspect batch-level expiries, and view 35-day historical consumption charts.
+3. **Inventory (`/inventory`)**: Filter medicines, inspect batch-level expiries, and view 30 days of historical consumption for each seeded facility–medicine pair.
 4. **Stockout Intelligence (`/stockouts`)**: Click any row to inspect the WMA demand forecast, 7-day holdout MAE, and exact calculation basis.
 5. **Expiry Intelligence (`/expiry`)**: Compare *Confirmed Wastage* (expired batches excluded from usable stock) vs. *Potential Wastage* (FEFO projection) and *Recoverable Units*.
 6. **Redistribution (`/redistribution`)**: Review ranked feasible proposals and the *Blocked / Infeasible Checks* tab (showing batches blocked due to transit expiry or safety-stock rules). Click **Approve** on a feasible transfer (e.g., Epinephrine from Mercy Regional to St. Jude) and watch stockout runway recalculate immediately.
 7. **Procurement (`/procurement`)**: Review reorder points net of incoming POs and peer transfers, and confirm a Purchase Order.
-8. **Crisis Simulator (`/simulator`)**: Run a `+40% Demand Surge` or `Combined Supply-Chain Crisis` to compare Baseline vs. Simulated impact, then click **Reset Simulation** to restore baseline without altering inventory.
+8. **Crisis Simulator (`/simulator`)**: Only the Network Administrator can open the Crisis Simulator, run scenarios, or reset them. As the administrator, run a `+40% Demand Surge` or `Combined Supply-Chain Crisis` to compare baseline and simulated impact, then click **Reset Simulation** to restore the baseline without altering inventory. The Hospital Inventory Coordinator and Procurement Officer can still see the simulation status banner.
 
 ---
 

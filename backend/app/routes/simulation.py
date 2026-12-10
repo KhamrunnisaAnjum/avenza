@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas import SimulationConfig, SimulationResultResponse
+from app.services.auth import require_admin
 from app.services.simulation import run_crisis_simulation, simulation_store
 
 router = APIRouter(prefix="/api/simulation", tags=["Crisis Simulator"])
@@ -19,24 +20,32 @@ def get_simulation_state():
     return {"simulation_active": scenario is not None, "scenario": scenario}
 
 
-@router.get("/status", response_model=SimulationResultResponse)
+@router.get(
+    "/status", response_model=SimulationResultResponse, dependencies=[Depends(require_admin)],
+)
 def get_simulation_status(db: Session = Depends(get_db)) -> SimulationResultResponse:
     """Get current simulation state and baseline-vs-simulated comparison."""
     return run_crisis_simulation(db, scenario=simulation_store.get())
 
 
-@router.post("/run", response_model=SimulationResultResponse)
+@router.post(
+    "/run", response_model=SimulationResultResponse, dependencies=[Depends(require_admin)],
+)
 def run_simulation(
     config: SimulationConfig,
     db: Session = Depends(get_db),
 ) -> SimulationResultResponse:
     """Activate a temporary crisis scenario and calculate full network impact."""
+    result = run_crisis_simulation(db, scenario=config)
     simulation_store.set(config)
-    return run_crisis_simulation(db, scenario=config)
+    return result
 
 
-@router.post("/reset", response_model=SimulationResultResponse)
+@router.post(
+    "/reset", response_model=SimulationResultResponse, dependencies=[Depends(require_admin)],
+)
 def reset_simulation(db: Session = Depends(get_db)) -> SimulationResultResponse:
     """Reset the temporary simulation state and restore baseline calculations."""
+    result = run_crisis_simulation(db, scenario=None)
     simulation_store.reset()
-    return run_crisis_simulation(db, scenario=None)
+    return result

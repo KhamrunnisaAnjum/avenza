@@ -50,6 +50,40 @@ def login_headers(engine, role):
         return {"Authorization": f"Bearer {create_access_token(user)}"}
 
 
+def test_shared_simulation_requires_administrator(api):
+    client, engine = api
+    scenario = {"scenario_type": "demand_surge", "demand_increase_pct": 40}
+    for role in (ROLE_COORDINATOR, ROLE_PROCUREMENT):
+        headers = login_headers(engine, role)
+        assert client.get("/api/simulation/state", headers=headers).status_code == 200
+        assert client.get("/api/simulation/status", headers=headers).status_code == 403
+        assert client.post("/api/simulation/run", headers=headers, json=scenario).status_code == 403
+        assert client.post("/api/simulation/reset", headers=headers).status_code == 403
+    admin = login_headers(engine, ROLE_ADMIN)
+    assert client.get("/api/simulation/state", headers=admin).json()["simulation_active"] is False
+    assert client.post("/api/simulation/run", headers=admin, json=scenario).status_code == 200
+    assert client.get("/api/simulation/status", headers=admin).json()["simulation_active"] is True
+    assert client.post("/api/simulation/reset", headers=admin).status_code == 200
+    assert client.get("/api/simulation/state", headers=admin).json()["simulation_active"] is False
+
+
+def test_failed_simulation_keeps_previous_state(api, monkeypatch):
+    client, engine = api
+    admin = login_headers(engine, ROLE_ADMIN)
+    initial = SimulationConfig(scenario_type="demand_surge", demand_increase_pct=30)
+    simulation.simulation_store.set(initial)
+
+    def fail_calculation(*_args, **_kwargs):
+        raise RuntimeError("simulation calculation failed")
+
+    monkeypatch.setattr(simulation, "run_crisis_simulation", fail_calculation)
+    assert client.post("/api/simulation/reset", headers=admin).status_code == 500
+    assert client.post("/api/simulation/run", headers=admin, json={
+        "scenario_type": "demand_surge", "demand_increase_pct": 60,
+    }).status_code == 500
+    assert simulation.simulation_store.get() == initial
+
+
 def test_coordinator_facility_scope(api):
     client, engine = api
     headers = login_headers(engine, ROLE_COORDINATOR)

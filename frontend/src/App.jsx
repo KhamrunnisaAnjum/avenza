@@ -1,4 +1,4 @@
-import React, { Component, useCallback, useEffect, useState } from 'react'
+import React, { Component, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import {
   fetchCurrentUser,
@@ -9,18 +9,19 @@ import {
 } from './api/client'
 import { Layout } from './components/Layout'
 import { LoadingState } from './components/StatusBadge'
-import { AdminUsersPage } from './pages/AdminUsersPage'
-import { AuthPage } from './pages/AuthPage'
-import { DashboardPage } from './pages/DashboardPage'
-import { ExpiryPage } from './pages/ExpiryPage'
-import { FacilitiesPage } from './pages/FacilitiesPage'
-import { InventoryPage } from './pages/InventoryPage'
 import { LandingPage } from './pages/LandingPage'
-import { ProcurementPage } from './pages/ProcurementPage'
-import { RedistributionPage } from './pages/RedistributionPage'
-import { SimulatorPage } from './pages/SimulatorPage'
-import { StockoutPage } from './pages/StockoutPage'
-import { SuppliersPage } from './pages/SuppliersPage'
+
+const AdminUsersPage = lazy(() => import('./pages/AdminUsersPage').then((module) => ({ default: module.AdminUsersPage })))
+const AuthPage = lazy(() => import('./pages/AuthPage').then((module) => ({ default: module.AuthPage })))
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })))
+const ExpiryPage = lazy(() => import('./pages/ExpiryPage').then((module) => ({ default: module.ExpiryPage })))
+const FacilitiesPage = lazy(() => import('./pages/FacilitiesPage').then((module) => ({ default: module.FacilitiesPage })))
+const InventoryPage = lazy(() => import('./pages/InventoryPage').then((module) => ({ default: module.InventoryPage })))
+const ProcurementPage = lazy(() => import('./pages/ProcurementPage').then((module) => ({ default: module.ProcurementPage })))
+const RedistributionPage = lazy(() => import('./pages/RedistributionPage').then((module) => ({ default: module.RedistributionPage })))
+const SimulatorPage = lazy(() => import('./pages/SimulatorPage').then((module) => ({ default: module.SimulatorPage })))
+const StockoutPage = lazy(() => import('./pages/StockoutPage').then((module) => ({ default: module.StockoutPage })))
+const SuppliersPage = lazy(() => import('./pages/SuppliersPage').then((module) => ({ default: module.SuppliersPage })))
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -131,14 +132,16 @@ function AppShell() {
 
   if (!user) {
     return (
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route
-          path="/login"
-          element={<AuthPage onAuthenticated={handleAuthenticated} />}
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <Suspense fallback={<LoadingState message="Loading sign in..." />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route
+            path="/login"
+            element={<AuthPage onAuthenticated={handleAuthenticated} />}
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     )
   }
 
@@ -159,68 +162,72 @@ function AppShell() {
       activeScenario={activeScenario}
       onGlobalRefresh={handleGlobalRefresh}
     >
-      <Routes>
-        <Route
-          path="/dashboard"
-          element={<DashboardPage user={user} refreshTrigger={refreshTrigger} />}
-        />
-        <Route
-          path="/facilities"
-          element={
-            <FacilitiesPage
-              user={user}
-              refreshTrigger={refreshTrigger}
-              onGlobalRefresh={handleGlobalRefresh}
-            />
-          }
-        />
-        <Route
-          path="/inventory"
-          element={<InventoryPage user={user} refreshTrigger={refreshTrigger} />}
-        />
-        <Route
-          path="/stockouts"
-          element={<StockoutPage refreshTrigger={refreshTrigger} />}
-        />
-        <Route
-          path="/expiry"
-          element={<ExpiryPage refreshTrigger={refreshTrigger} />}
-        />
-        <Route
-          path="/redistribution"
-          element={
-            <RedistributionPage user={user} refreshTrigger={refreshTrigger} />
-          }
-        />
-        <Route
-          path="/procurement"
-          element={
-            <ProcurementPage user={user} refreshTrigger={refreshTrigger} />
-          }
-        />
-        <Route
-          path="/simulator"
-          element={
-            <SimulatorPage refreshTrigger={refreshTrigger} onSimulationChange={updateSimulationBanner} />
-          }
-        />
-        {(user.role === 'Network Administrator' ||
-          user.role === 'Procurement Officer') && (
+      <Suspense fallback={<LoadingState message="Loading workspace..." />}>
+        <Routes>
           <Route
-            path="/suppliers"
+            path="/dashboard"
+            element={<DashboardPage user={user} refreshTrigger={refreshTrigger} />}
+          />
+          <Route
+            path="/facilities"
             element={
-              <SuppliersPage
+              <FacilitiesPage
+                user={user}
                 refreshTrigger={refreshTrigger}
                 onGlobalRefresh={handleGlobalRefresh}
               />
             }
           />
-        )}
-        {user.role === 'Network Administrator' && (
-          <Route path="/users" element={<AdminUsersPage />} />
-        )}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
+          <Route
+            path="/inventory"
+            element={<InventoryPage user={user} refreshTrigger={refreshTrigger} />}
+          />
+          <Route
+            path="/stockouts"
+            element={<StockoutPage refreshTrigger={refreshTrigger} />}
+          />
+          <Route
+            path="/expiry"
+            element={<ExpiryPage refreshTrigger={refreshTrigger} />}
+          />
+          <Route
+            path="/redistribution"
+            element={
+              <RedistributionPage user={user} refreshTrigger={refreshTrigger} />
+            }
+          />
+          <Route
+            path="/procurement"
+            element={
+              <ProcurementPage user={user} refreshTrigger={refreshTrigger} />
+            }
+          />
+          <Route
+            path="/simulator"
+            element={
+              user.role === 'Network Administrator' ? (
+                <SimulatorPage refreshTrigger={refreshTrigger} onSimulationChange={updateSimulationBanner} />
+              ) : <Navigate to="/dashboard" replace />
+            }
+          />
+          {(user.role === 'Network Administrator' ||
+            user.role === 'Procurement Officer') && (
+            <Route
+              path="/suppliers"
+              element={
+                <SuppliersPage
+                  refreshTrigger={refreshTrigger}
+                  onGlobalRefresh={handleGlobalRefresh}
+                />
+              }
+            />
+          )}
+          {user.role === 'Network Administrator' && (
+            <Route path="/users" element={<AdminUsersPage />} />
+          )}
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </Suspense>
     </Layout>
   )
 }

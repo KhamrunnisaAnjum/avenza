@@ -55,7 +55,6 @@ const ANALYST_NAV = [
   { to: '/inventory', label: 'Inventory', icon: Boxes },
   { to: '/stockouts', label: 'Stockout Intelligence', icon: Activity },
   { to: '/expiry', label: 'Expiry Intelligence', icon: Clock },
-  { to: '/simulator', label: 'Crisis Simulator', icon: FlaskConical },
 ]
 
 export function Layout({
@@ -230,7 +229,7 @@ export function Layout({
               <span className="hidden md:inline-block text-[11px] text-slate-400">
                 Simulated Data
               </span>
-              {simulationActive && (
+              {isAdmin && simulationActive && (
                 <button
                   onClick={handleResetSimulation}
                   disabled={busyReset}
@@ -253,18 +252,20 @@ export function Layout({
                   inventory unchanged.
                 </span>
               </div>
-              <button
-                onClick={handleResetSimulation}
-                disabled={busyReset}
-                className="font-medium underline"
-              >
-                Restore Baseline
-              </button>
+              {isAdmin && (
+                <button
+                  onClick={handleResetSimulation}
+                  disabled={busyReset}
+                  className="font-medium underline"
+                >
+                  Restore Baseline
+                </button>
+              )}
             </div>
           )}
 
           {feedback && (
-            <div className="border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-xs text-slate-700 sm:px-6 lg:px-8">
+            <div role="status" className="border-t border-slate-200 bg-slate-50 px-4 py-1.5 text-xs text-slate-700 sm:px-6 lg:px-8">
               {feedback}
             </div>
           )}

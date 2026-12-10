@@ -253,9 +253,17 @@ export function InventoryPage({ user, refreshTrigger }) {
                         }`}
                       >
                         <td className="py-2.5 pr-3">
-                          <p className="font-semibold text-slate-900">
+                          <button
+                            type="button"
+                            aria-label={`Inspect ${item.medicine_name} at ${item.facility_name}`}
+                            className="rounded text-left font-semibold text-slate-900 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              handleInspect(item)
+                            }}
+                          >
                             {item.medicine_name}
-                          </p>
+                          </button>
                           <p className="text-[11px] text-slate-500">{item.category}</p>
                         </td>
                         <td className="py-2.5 pr-3 text-slate-700">

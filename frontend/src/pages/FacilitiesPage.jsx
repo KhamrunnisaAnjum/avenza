@@ -372,7 +372,17 @@ export function FacilitiesPage({ user, refreshTrigger, onGlobalRefresh }) {
                   } ${!fac.is_active ? 'opacity-60' : ''}`}
                 >
                   <td className="py-3 pr-4 font-semibold text-slate-900">
-                    {fac.name}
+                    <button
+                      type="button"
+                      aria-label={`View ${fac.name} facility details`}
+                      className="rounded text-left hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        handleSelectFacility(fac.id)
+                      }}
+                    >
+                      {fac.name}
+                    </button>
                   </td>
                   <td className="py-3 pr-4 text-slate-600">{fac.facility_type}</td>
                   <td className="py-3 pr-4 text-slate-600">{fac.location}</td>
