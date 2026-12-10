@@ -125,7 +125,7 @@ export function AuthPage({ onAuthenticated }) {
     >
       <div className="my-auto grid w-full max-w-[1000px] overflow-hidden rounded-[26px] bg-white shadow-[0_40px_90px_-40px_rgba(18,70,70,0.5)] md:min-h-[610px] md:grid-cols-[0.72fr_1.28fr]">
         {/* Left showcase panel */}
-        <aside className="relative hidden flex-col overflow-hidden bg-[#D9BC93] md:flex">
+        <aside className="auth-showcase relative hidden flex-col overflow-hidden bg-[#D9BC93] md:flex">
           <div className="relative z-10 px-8 pt-8">
             <div className="flex items-center gap-2.5">
               <BrandMark />
@@ -153,7 +153,9 @@ export function AuthPage({ onAuthenticated }) {
           </div>
 
           <div className="relative mt-2 flex-1">
-            <LoginCollage />
+            <div className="auth-illustration h-full">
+              <LoginCollage />
+            </div>
             <div className="absolute bottom-5 left-8 inline-flex items-center gap-2 rounded-full bg-[#FBF6EA]/85 px-2.5 py-1 text-[9.5px] font-semibold text-[#4A3620] shadow-sm backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-[#2A9D8F]" />
               Live network · 3 connected hospitals

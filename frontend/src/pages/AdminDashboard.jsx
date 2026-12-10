@@ -172,7 +172,7 @@ export function AdminDashboard({ data, onRefresh, canManageSimulation }) {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl bg-gradient-to-br from-slate-950 via-teal-950 to-teal-800 px-5 py-5 text-white shadow-sm sm:px-7 sm:py-6">
+      <section className="overview-header rounded-2xl bg-gradient-to-br from-slate-950 via-teal-950 to-teal-800 px-5 py-5 text-white shadow-sm sm:px-7 sm:py-6">
         <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <p className="text-sm font-medium text-teal-100">Snapshot · {formatDate(data.reference_date)}</p>

@@ -344,7 +344,7 @@ export function LandingPage({ user }) {
 
         <div className="relative mx-auto grid w-full max-w-6xl items-center gap-12 px-5 pb-14 pt-12 sm:px-6 md:grid-cols-[1.04fr_0.96fr] md:gap-10 lg:gap-14 lg:pb-20 lg:pt-20">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 px-3 py-1.5 text-[10.5px] font-semibold text-[#16786F] shadow-sm backdrop-blur">
+            <span className="landing-eyebrow inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 px-3 py-1.5 text-[10.5px] font-semibold text-[#16786F] shadow-sm backdrop-blur">
               <Sparkles className="h-3.5 w-3.5" />
               Explainable healthcare supply-chain intelligence
             </span>
@@ -391,7 +391,7 @@ export function LandingPage({ user }) {
           </div>
 
           {/* Hero visual */}
-          <div className="relative mx-auto w-full max-w-[460px]">
+          <div className="landing-illustration relative mx-auto w-full max-w-[460px]">
             <div className="relative rounded-[30px] border border-white/60 bg-[#D9BC93] p-2 shadow-[0_40px_80px_-38px_rgba(20,70,65,0.65)]">
               <div className="h-[420px] overflow-hidden rounded-[24px] sm:h-[480px]">
                 <LoginCollage />
@@ -432,6 +432,24 @@ export function LandingPage({ user }) {
               </p>
             </div>
           </div>
+          <aside className="landing-example" aria-label="Epinephrine demo scenario">
+            <p className="landing-example-label">Demo scenario</p>
+            <h2>Epinephrine shortage</h2>
+            <dl>
+              <div>
+                <dt>St. Jude Metro General</dt>
+                <dd>2 days to stockout</dd>
+              </div>
+              <div>
+                <dt>Mercy Regional Medical</dt>
+                <dd>190 ampoules in a near-expiry batch</dd>
+              </div>
+            </dl>
+            <p className="landing-example-route">
+              <ArrowLeftRight aria-hidden="true" />
+              Example transfer from Mercy to St. Jude
+            </p>
+          </aside>
         </div>
 
         {/* Stats strip */}
@@ -637,7 +655,7 @@ export function LandingPage({ user }) {
       <section className="bg-[#FBF8F2] pb-20 sm:pb-24">
         <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
           <div
-            className="relative overflow-hidden rounded-[28px] px-7 py-12 sm:px-12 sm:py-14"
+            className="landing-callout relative overflow-hidden rounded-[28px] px-7 py-12 sm:px-12 sm:py-14"
             style={{
               background:
                 'radial-gradient(600px 300px at 85% 15%, rgba(127,216,203,0.22) 0%, rgba(127,216,203,0) 65%), linear-gradient(135deg, #0B2F2C 0%, #114A44 55%, #176C61 100%)',
